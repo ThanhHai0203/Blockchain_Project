@@ -43,7 +43,34 @@ npm.cmd run gas:ganache
 
 Dùng cùng workspace Ganache với ít nhất ba tài khoản test đã mở khóa. Script triển khai hai hợp đồng riêng, thực hiện cùng chuỗi giao dịch và in `gasUsed` cùng mã từng giao dịch. Kết quả đo và cách giải thích nằm trong [báo cáo gas](docs/ket-qua-do-gas.md).
 
-## Bàn giao giao diện
+## Ứng dụng web của Hải
 
 - [Tài liệu triển khai FE và BE](docs/trien-khai-fe-be.md) mô tả kiến trúc Flask, Web3.py, JavaScript và MetaMask, cùng API và các bước chạy dự kiến.
 - [Kịch bản demo](docs/kich-ban-demo.md) mô tả các bước chuẩn bị workspace, hợp đồng và tài khoản test.
+
+Phần web đã có mã nguồn trong `backend/` và `frontend/`. Đọc **[Hướng dẫn chạy web từng bước](docs/HUONG_DAN_CHAY_WEB.md)** để cài môi trường, mở Ganache, chuẩn bị MetaMask và dùng giao diện.
+
+### Chạy bản web đã build
+
+Sau khi mở Ganache và triển khai hợp đồng:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+npm.cmd run build:web
+.\.venv\Scripts\python.exe -m flask --app backend.app run --host 127.0.0.1 --port 5000
+```
+
+Mở `http://127.0.0.1:5000` bằng trình duyệt có MetaMask. Những lần sau có thể chạy `CHAY_WEB.bat`. Flask phục vụ cả giao diện đã build và API. Backend chỉ đọc; giao dịch quản trị/bỏ phiếu được ký qua MetaMask.
+
+Để phát triển, giữ Flask chạy và mở terminal khác chạy `npm.cmd run dev:web`, rồi mở `http://127.0.0.1:5173`.
+
+### Kiểm thử phần web
+
+```powershell
+npm.cmd run test:web
+python -m unittest discover -s backend/tests -v
+npm.cmd run build:web
+```
+
+Xem **[kết quả kiểm thử web và giới hạn xác minh](docs/ket-qua-kiem-thu-web.md)**, **[bản thảo báo cáo tổng hợp](docs/bao-cao-tong-hop.md)** và **[kịch bản demo web](docs/demo-web.md)**. Mã frontend/backend và kiểm thử tự động đã được triển khai; bước nghiệm thu MetaMask thật cùng Ganache Desktop và buổi demo của nhóm vẫn cần thực hiện theo checklist.

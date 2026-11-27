@@ -2,7 +2,7 @@
 
 **Phiên bản 1.0 · 17/11/2026**
 
-Đọc cùng [tài liệu yêu cầu](yeu-cau.md) và [hướng dẫn triển khai hợp đồng](trien-khai.md). Tài liệu này đặc tả mã cần viết và các bước nghiệm thu cho chế độ bỏ phiếu công khai. Hợp đồng mẫu có `store()` và `retrieve()` chỉ minh họa cách kết nối Web3.py. Trong đồ án, dùng ABI và địa chỉ của `Election.sol`.
+Đọc cùng [tài liệu yêu cầu](yeu-cau.md) và [hướng dẫn triển khai hợp đồng](trien-khai.md). Mã đã được triển khai trong backend/ và frontend/. Xem [hướng dẫn chạy hiện hành](HUONG_DAN_CHAY_WEB.md) và [kết quả kiểm thử](ket-qua-kiem-thu-web.md). Tài liệu này mô tả giao ước tích hợp và các bước nghiệm thu cho chế độ bỏ phiếu công khai. Hợp đồng mẫu có `store()` và `retrieve()` chỉ minh họa cách kết nối Web3.py. Trong đồ án, dùng ABI và địa chỉ của `Election.sol`.
 
 ## 1. Kiến trúc và trách nhiệm
 
@@ -197,7 +197,7 @@ export default defineConfig({
 });
 ```
 
-Trong một terminal riêng chạy `npx.cmd vite frontend`, sau đó mở `http://127.0.0.1:5173`. Mở MetaMask ở cùng trình duyệt và chọn đúng RPC của Ganache, nhập các tài khoản test cần dùng rồi kết nối từ trang web. Cả Ganache, Flask và Vite chạy trên cùng máy trong demo.
+Trong một terminal riêng chạy `npm.cmd run dev:web`, sau đó mở `http://127.0.0.1:5173`. Mở MetaMask ở cùng trình duyệt và chọn đúng RPC của Ganache, nhập các tài khoản test cần dùng rồi kết nối từ trang web. Cả Ganache, Flask và Vite chạy trên cùng máy trong demo.
 
 ## 6. Kiểm tra tích hợp và xử lý lỗi
 
@@ -212,3 +212,4 @@ Trong một terminal riêng chạy `npx.cmd vite frontend`, sau đó mở `http:
 | Admin đóng bầu cử | API trả `Closed`, các nút bỏ phiếu bị khóa và kết quả vẫn đọc được. |
 
 Nếu `/api/health` trên port `5000` chạy nhưng `/api/results` qua port `5173` không chạy, kiểm tra Vite có nạp `frontend/vite.config.js` và proxy đúng port. Nếu trang thấy đúng Chain ID nhưng gửi giao dịch tới sai workspace, đối chiếu cả URL RPC của MetaMask và địa chỉ hợp đồng hiện trên trang với tệp deployment. Chain ID có thể trùng giữa hai workspace local.
+
