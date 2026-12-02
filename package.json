@@ -11,9 +11,9 @@
     "test": "hardhat test",
     "deploy:ganache": "hardhat run scripts/deploy.ts --network ganache",
     "gas:ganache": "hardhat run scripts/measure-gas.ts --network ganache",
-    "dev:web": "vite --config frontend/vite.config.js",
-    "build:web": "vite build --config frontend/vite.config.js",
-    "test:web": "node --test frontend/test/*.test.js"
+    "dev:web": "vite --config Frontend/vite.config.js",
+    "build:web": "vite build --config Frontend/vite.config.js",
+    "test:web": "node --test Frontend/test/*.test.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox-mocha-ethers": "4.0.0",

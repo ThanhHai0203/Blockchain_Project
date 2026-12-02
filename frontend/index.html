@@ -3,22 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#102f35" />
-  <title>Bầu cử lớp · Election</title>
+  <meta name="theme-color" content="#0b2328" />
+  <meta http-equiv="refresh" content="0; url=/ui1.html" />
+  <title>Election · Bầu cử minh bạch trên Ethereum</title>
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/" aria-label="Trang chủ bầu cử"><span class="brand-mark" aria-hidden="true">E</span> ELECTION<span class="brand-caption">Bầu cử lớp & câu lạc bộ</span></a><span class="local-badge">Mạng thử nghiệm cục bộ</span></header>
-  <main>
-    <section class="intro"><div><p class="eyebrow">MỖI PHIẾU BẦU ĐỀU ĐƯỢC GHI NHẬN</p><h1>Cùng chọn người<br />đại diện của bạn.</h1><p class="intro-copy">Theo dõi kết quả công khai. Kết nối ví để tham gia cuộc bầu cử của lớp hoặc câu lạc bộ.</p></div><div class="phase-card"><p class="eyebrow">GIAI ĐOẠN HIỆN TẠI</p><h2 id="phase">Đang kết nối…</h2><p id="phase-description">Đang đọc dữ liệu từ hệ thống bầu cử.</p><ol class="steps" aria-label="Các giai đoạn bầu cử"><li data-phase="Setup">Chuẩn bị</li><li data-phase="Open">Bỏ phiếu</li><li data-phase="Closed">Kết thúc</li></ol></div></section>
-    <div id="connection-message" class="notice" role="status" hidden></div>
-    <section class="stats" aria-label="Thông tin cuộc bầu cử"><div><span>Ứng viên</span><strong id="candidate-count">—</strong></div><div><span>Phiếu đã ghi nhận</span><strong id="vote-count">—</strong></div><div><span>Block cập nhật</span><strong id="block-number">—</strong></div><div><span>Dữ liệu gần nhất</span><strong id="updated-at">Chưa tải</strong></div></section>
-    <div class="workspace">
-      <section class="panel results-panel" aria-labelledby="results-title"><div class="panel-heading"><div><p class="eyebrow">MINH BẠCH TRÊN BLOCKCHAIN</p><h2 id="results-title">Ứng viên & kết quả</h2></div><button id="refresh" class="button secondary" type="button">Làm mới</button></div><p class="muted">Kết quả cập nhật tự động khoảng 3 giây một lần. Bạn không cần kết nối ví để xem.</p><div id="candidates" class="candidate-list" aria-live="polite"><p class="empty">Đang tải danh sách ứng viên…</p></div><form id="vote-form"><p id="voter-help" class="muted">Kết nối ví để kiểm tra quyền bỏ phiếu.</p><button id="vote" class="button primary full" disabled>Bỏ phiếu cho ứng viên đã chọn</button></form></section>
-      <aside class="sidebar"><section class="panel wallet-panel" aria-labelledby="wallet-title"><p class="eyebrow">TÀI KHOẢN CỦA BẠN</p><h2 id="wallet-title">Ví tham gia</h2><p id="wallet-hint" class="muted">Dùng MetaMask để xác nhận các thao tác của bạn.</p><button id="connect" class="button primary full" type="button">Kết nối MetaMask</button><dl class="wallet-details"><dt>Địa chỉ ví</dt><dd id="wallet-address">Chưa kết nối</dd><dt>Mạng của ví</dt><dd id="wallet-network">—</dd><dt>Vai trò</dt><dd id="wallet-role">Người xem công khai</dd><dt>Tư cách cử tri</dt><dd id="voter-status">—</dd></dl></section><section class="privacy-note"><span class="note-icon" aria-hidden="true">i</span><div><h3>Đây là bầu cử công khai</h3><p>Địa chỉ ví và lựa chọn được ghi trên chuỗi. Mỗi ví được đăng ký có tối đa một phiếu. Dùng tài khoản và ETH thử nghiệm của Ganache.</p></div></section></aside>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Trang chủ bầu cử">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>ELECTION</strong>
+        <span class="brand-caption">Bầu cử lớp &amp; câu lạc bộ trên Ethereum</span>
+      </span>
+    </a>
+    <div class="topbar-meta">
+      <span id="network-pill" class="local-badge">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="network-pill-text">Mạng thử nghiệm cục bộ</span>
+      </span>
     </div>
-    <section id="admin-panel" class="panel admin-panel" hidden aria-labelledby="admin-title"><div class="panel-heading"><div><p class="eyebrow">DÀNH CHO NGƯỜI TỔ CHỨC</p><h2 id="admin-title">Quản lý bầu cử</h2></div><span class="role-badge">Admin</span></div><p id="admin-help" class="muted"></p><div id="setup-controls" class="admin-grid"><form id="voter-form"><label for="voter-input">Đăng ký cử tri</label><p class="field-help">Nhập địa chỉ ví của người được quyền bỏ phiếu.</p><input id="voter-input" name="voter" placeholder="0x…" autocomplete="off" spellcheck="false" required /><button class="button secondary full">Đăng ký địa chỉ</button></form><form id="candidate-form"><label for="candidate-input">Thêm ứng viên</label><p class="field-help">Tên được hiển thị công khai cùng mã ứng viên.</p><input id="candidate-input" name="candidate" placeholder="Ví dụ: Nguyễn Văn An" maxlength="200" required /><button class="button secondary full">Thêm ứng viên</button></form><div class="phase-action"><h3>Mở cuộc bầu cử</h3><p class="field-help">Cần ít nhất một cử tri và một ứng viên. Sau khi mở, danh sách được khóa.</p><button id="open" class="button primary full" type="button">Mở bầu cử</button></div></div><div id="close-controls" hidden><p>Khi đóng, hệ thống ngừng nhận phiếu và giữ lại kết quả cuối cùng.</p><button id="close" class="button danger" type="button">Đóng bầu cử</button></div></section>
-    <section class="panel transaction-panel" aria-labelledby="transaction-title"><p class="eyebrow">THEO DÕI THAO TÁC</p><h2 id="transaction-title">Trạng thái giao dịch</h2><p id="transaction-message" role="status" aria-live="polite">Chưa có giao dịch trong phiên này.</p><p id="transaction-hash" class="hash" hidden></p></section>
-    <footer><span>Election · Bầu cử trên Ethereum</span><span id="deployment-info" class="hash">Đang chờ cấu hình hợp đồng</span></footer>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="hero-copy">
+        <p class="eyebrow">SMART CONTRACT · SOLIDITY 0.8.24</p>
+        <h1>Bầu cử công khai,<br />minh bạch từng phiếu.</h1>
+        <p class="intro-copy">Mọi phiếu bầu được xác thực trực tiếp bởi hợp đồng thông minh trên chuỗi. Người xem theo dõi kết quả theo thời gian thực mà không cần ví.</p>
+        <div class="hero-contract">
+          <span class="contract-label">Hợp đồng:</span>
+          <code id="hero-contract-address" class="hash">Đang chờ triển khai…</code>
+          <button id="copy-contract" class="chip-button" type="button" hidden>Sao chép</button>
+        </div>
+      </div>
+
+      <div class="phase-card">
+        <div class="phase-card-top">
+          <p class="eyebrow">GIAI ĐOẠN HIỆN TẠI</p>
+          <span id="phase-badge" class="phase-pill">Đang kết nối</span>
+        </div>
+        <h2 id="phase">Đang kết nối…</h2>
+        <p id="phase-description">Đang đọc dữ liệu từ hệ thống bầu cử.</p>
+        <ol class="steps" aria-label="Các giai đoạn bầu cử">
+          <li data-phase="Setup"><span class="step-num">1</span><span>Chuẩn bị</span></li>
+          <li data-phase="Open"><span class="step-num">2</span><span>Bỏ phiếu</span></li>
+          <li data-phase="Closed"><span class="step-num">3</span><span>Kết thúc</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <div id="connection-message" class="notice" role="status" hidden></div>
+
+    <section class="stats" aria-label="Thông tin cuộc bầu cử">
+      <div class="stat-card">
+        <span>Ứng viên</span>
+        <strong id="candidate-count">—</strong>
+      </div>
+      <div class="stat-card">
+        <span>Cử tri đã đăng ký</span>
+        <strong id="voter-count">—</strong>
+      </div>
+      <div class="stat-card">
+        <span>Phiếu đã ghi nhận</span>
+        <strong id="vote-count">—</strong>
+      </div>
+      <div class="stat-card">
+        <span>Block cập nhật</span>
+        <strong id="block-number">—</strong>
+      </div>
+      <div class="stat-card">
+        <span>Đồng bộ gần nhất</span>
+        <strong id="updated-at">Chưa tải</strong>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="primary-column">
+        <section class="panel results-panel" aria-labelledby="results-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">MINH BẠCH TRÊN BLOCKCHAIN</p>
+              <h2 id="results-title">Ứng viên &amp; kết quả bỏ phiếu</h2>
+            </div>
+            <button id="refresh" class="button secondary" type="button">Làm mới</button>
+          </div>
+          <p class="muted">Kết quả đồng bộ tự động mỗi 3 giây trên cùng một block. Không cần kết nối ví để xem.</p>
+
+          <div id="candidates" class="candidate-list" aria-live="polite">
+            <p class="empty">Đang tải danh sách ứng viên…</p>
+          </div>
+
+          <form id="vote-form">
+            <p id="voter-help" class="muted">Kết nối ví để kiểm tra quyền bỏ phiếu.</p>
+            <button id="vote" class="button primary full" disabled>Bỏ phiếu cho ứng viên đã chọn</button>
+          </form>
+        </section>
+
+        <section id="admin-panel" class="panel admin-panel" hidden aria-labelledby="admin-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">DÀNH CHO NGƯỜI TỔ CHỨC</p>
+              <h2 id="admin-title">Bảng điều khiển Admin</h2>
+            </div>
+            <span class="role-badge">Admin · Owner</span>
+          </div>
+          <p id="admin-help" class="muted"></p>
+
+          <div id="setup-controls" class="admin-grid">
+            <form id="voter-form" class="admin-box">
+              <label for="voter-input">Đăng ký cử tri</label>
+              <p class="field-help">Nhập một hoặc nhiều địa chỉ ví (mỗi dòng hoặc cách nhau bởi dấu phẩy).</p>
+              <textarea id="voter-input" name="voter" rows="3" placeholder="0x1234...&#10;0x5678..." autocomplete="off" spellcheck="false" required></textarea>
+              <button class="button secondary full">Đăng ký địa chỉ</button>
+            </form>
+
+            <form id="candidate-form" class="admin-box">
+              <label for="candidate-input">Thêm ứng viên</label>
+              <p class="field-help">Tên hiển thị công khai kèm mã số tự động tăng từ 0.</p>
+              <input id="candidate-input" name="candidate" placeholder="Ví dụ: Nguyễn Văn An" maxlength="200" required />
+              <button class="button secondary full">Thêm ứng viên</button>
+            </form>
+
+            <div class="phase-action admin-box">
+              <h3>Mở cuộc bầu cử</h3>
+              <p id="open-checklist" class="field-help">Cần ít nhất một cử tri và một ứng viên. Sau khi mở, danh sách sẽ được khóa vĩnh viễn.</p>
+              <button id="open" class="button primary full" type="button">Mở bầu cử ngay</button>
+            </div>
+          </div>
+
+          <div id="close-controls" class="close-box" hidden>
+            <div>
+              <h3>Kết thúc nhận phiếu</h3>
+              <p class="muted">Khi đóng, hợp đồng khóa vĩnh viễn thao tác bỏ phiếu và chốt kết quả cuối cùng.</p>
+            </div>
+            <button id="close" class="button danger" type="button">Đóng bầu cử</button>
+          </div>
+        </section>
+
+        <section class="panel ledger-panel" aria-labelledby="ledger-title">
+          <div class="panel-heading ledger-heading">
+            <div>
+              <p class="eyebrow">ĐỐI CHIẾU SỰ KIỆN ON-CHAIN</p>
+              <h2 id="ledger-title">Danh sách cử tri &amp; nhật ký</h2>
+            </div>
+            <div class="tab-group" role="tablist" aria-label="Chế độ xem sổ cái">
+              <button id="tab-events" class="tab-button active" type="button" role="tab" aria-selected="true">Nhật ký sự kiện</button>
+              <button id="tab-voters" class="tab-button" type="button" role="tab" aria-selected="false">Cử tri (<span id="tab-voters-count">0</span>)</button>
+            </div>
+          </div>
+
+          <div id="panel-events" class="ledger-body" role="tabpanel" aria-labelledby="tab-events">
+            <div id="events-list" class="ledger-list">
+              <p class="empty">Chưa có sự kiện nào được ghi nhận.</p>
+            </div>
+          </div>
+
+          <div id="panel-voters" class="ledger-body" role="tabpanel" aria-labelledby="tab-voters" hidden>
+            <div id="voters-list" class="ledger-list">
+              <p class="empty">Chưa có cử tri nào được đăng ký.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="panel wallet-panel" aria-labelledby="wallet-title">
+          <p class="eyebrow">TÀI KHOẢN CỦA BẠN</p>
+          <h2 id="wallet-title">Ví MetaMask</h2>
+          <p id="wallet-hint" class="muted">Dùng MetaMask để xác nhận các thao tác của bạn.</p>
+
+          <div class="wallet-actions">
+            <button id="connect" class="button primary full" type="button">Kết nối MetaMask</button>
+            <button id="switch-account" class="button secondary full" type="button" hidden>Chọn tài khoản khác</button>
+            <button id="switch-network" class="button accent full" type="button" hidden>Chuyển sang mạng Ganache</button>
+          </div>
+
+          <dl class="wallet-details">
+            <div>
+              <dt>Địa chỉ ví</dt>
+              <dd id="wallet-address" class="hash">Chưa kết nối</dd>
+            </div>
+            <div>
+              <dt>Mạng của ví</dt>
+              <dd id="wallet-network">—</dd>
+            </div>
+            <div>
+              <dt>Vai trò</dt>
+              <dd id="wallet-role">Người xem công khai</dd>
+            </div>
+            <div>
+              <dt>Tư cách cử tri</dt>
+              <dd id="voter-status">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel transaction-panel" aria-labelledby="transaction-title">
+          <p class="eyebrow">THEO DÕI GIAO DỊCH</p>
+          <h2 id="transaction-title">Trạng thái gần nhất</h2>
+          <p id="transaction-message" role="status" aria-live="polite">Chưa có giao dịch trong phiên này.</p>
+          <p id="transaction-hash" class="hash" hidden></p>
+        </section>
+
+        <section class="privacy-note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          <div>
+            <h3>Chế độ bầu cử công khai</h3>
+            <p>Địa chỉ ví và lựa chọn ứng viên được ghi công khai trên blockchain. Mỗi ví đủ điều kiện chỉ được bỏ tối đa 1 phiếu bằng ETH thử nghiệm trên Ganache.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer>
+      <span>Election · Smart Contract trên Ethereum (Solidity 0.8.24)</span>
+      <span id="deployment-info" class="hash">Đang chờ cấu hình hợp đồng</span>
+    </footer>
   </main>
   <script type="module" src="/src/main.js"></script>
 </body>

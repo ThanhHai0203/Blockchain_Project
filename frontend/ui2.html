@@ -1,0 +1,672 @@
+<!DOCTYPE html><html lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_standard" name="shell-type">
+<title>ChainVote — Decentralized Governance &amp; Admin Console</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-surface-variant": "#464555",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed": "#00174b",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#005236",
+            "on-background": "#0f172a",
+            "surface-container-highest": "#e2e8f0",
+            "on-error": "#ffffff",
+            "surface-dim": "#f1f5f9",
+            "outline-variant": "#e2e8f0",
+            "on-secondary-fixed-variant": "#003ea8",
+            "primary-container": "#4f46e5",
+            "background": "#f8fafc",
+            "error-container": "#fee2e2",
+            "surface": "#ffffff",
+            "primary": "#4f46e5",
+            "tertiary-fixed": "#6ffbbe",
+            "surface-bright": "#ffffff",
+            "primary-fixed-dim": "#c3c0ff",
+            "secondary-fixed": "#dbe1ff",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#064e3b",
+            "on-primary-container": "#e0e7ff",
+            "on-primary-fixed-variant": "#3730a3",
+            "tertiary-container": "#dcfce7",
+            "surface-container": "#ffffff",
+            "inverse-on-surface": "#f8fafc",
+            "inverse-primary": "#818cf8",
+            "tertiary": "#059669",
+            "surface-container-low": "#f8fafc",
+            "surface-variant": "#f1f5f9",
+            "on-secondary": "#ffffff",
+            "outline": "#94a3b8",
+            "secondary-fixed-dim": "#b4c5ff",
+            "secondary-container": "#eff6ff",
+            "on-secondary-container": "#1d4ed8",
+            "on-primary-fixed": "#1e1b4b",
+            "inverse-surface": "#0f172a",
+            "tertiary-fixed-dim": "#34d399",
+            "secondary": "#2563eb",
+            "surface-container-high": "#f1f5f9",
+            "primary-fixed": "#e0e7ff",
+            "on-tertiary-fixed": "#022c22",
+            "on-surface": "#0f172a",
+            "on-primary": "#ffffff",
+            "error": "#dc2626",
+            "surface-tint": "#4f46e5"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "full": "9999px"
+          },
+          fontFamily: {
+            sans: ["'Plus Jakarta Sans'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"]
+          },
+          boxShadow: {
+            'subtle': '0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04)',
+            'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02)',
+            'card-hover': '0 10px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03)',
+            'glow-indigo': '0 8px 24px -4px rgba(79, 70, 229, 0.28)',
+            'glow-emerald': '0 8px 24px -4px rgba(5, 150, 105, 0.25)'
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+    }
+    .light-glass {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .light-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+    }
+    .light-card-hero {
+      background: linear-gradient(135deg, #ffffff 0%, #fbfcfe 60%, #f5f7fb 100%);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-sans antialiased min-h-screen selection:bg-indigo-100 selection:text-indigo-900" data-page="admin">
+<!-- Soft Ambient Glow Backdrops -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-100/60 rounded-full blur-3xl"></div>
+<div class="absolute top-1/4 -right-36 w-[32rem] h-[32rem] bg-blue-100/50 rounded-full blur-[130px]"></div>
+<div class="absolute -bottom-24 left-1/3 w-[36rem] h-[36rem] bg-emerald-50/70 rounded-full blur-[140px]"></div>
+</div>
+<!-- Navigation Bar -->
+<header class="fixed top-0 w-full z-50 light-glass">
+<div class="h-16 max-w-7xl mx-auto px-6 sm:px-8 flex items-center justify-between gap-4">
+<div class="flex items-center gap-8">
+
+<nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100/80 border border-slate-200/70">
+<a class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white transition-all shadow-none hover:shadow-subtle" data-path="voter-live-results" href="/ui1.html">
+            Voter &amp; Live Results
+          </a>
+<a aria-current="page" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 flex items-center gap-1.5" data-path="admin-dashboard" href="/ui2.html">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+            Admin Dashboard
+          </a>
+</nav>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<!-- Network Pill -->
+<div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-700 font-mono shadow-subtle">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+</span>
+<span class="font-medium text-slate-800" id="network-name">Ganache Local</span>
+<span class="text-slate-300">·</span>
+<span class="text-slate-500 font-normal" id="network-chain">Chain ID —</span>
+</div>
+<!-- Election Status Pill -->
+<div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold shadow-subtle" id="nav-phase-badge">
+<span class="w-2 h-2 rounded-full bg-amber-500"></span>
+<span id="nav-phase-text">Đang tải…</span>
+</div>
+<!-- Wallet Address Pill -->
+<button class="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-all shadow-subtle" id="connect" type="button">
+<span class="w-2 h-2 rounded-full bg-indigo-600 group-hover:scale-110 transition-transform"></span>
+<span class="font-mono text-xs text-slate-700 font-semibold tracking-tight" id="header-wallet-addr">Kết nối ví</span>
+<span class="material-symbols-outlined text-[15px] text-slate-400 group-hover:text-indigo-600 transition-colors">content_copy</span>
+</button>
+<button class="px-2 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-700 hover:border-indigo-400" id="switch-account" type="button" hidden>Đổi ví</button>
+<button class="px-2 py-1.5 rounded-full bg-white border border-slate-200 text-xs text-slate-700 hover:border-indigo-400" id="switch-network" type="button" hidden>Chuyển mạng</button>
+<!-- Admin Security Shield Avatar -->
+<div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-indigo-600 shadow-sm" id="admin-avatar" title="Kết nối ví owner để quản trị">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="relative z-10 w-full pt-24 pb-16 min-h-[calc(100vh-4rem)]">
+<div class="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col gap-8">
+<!-- HERO / LIFECYCLE CONTROLLER (F03, F04) -->
+<section class="light-card-hero rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-80 h-full bg-gradient-to-l from-indigo-50/80 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+<div class="flex flex-col gap-3">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="text-[11px] font-bold tracking-wider uppercase text-slate-400">Election Lifecycle</span>
+<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold" id="phase-badge">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+<span id="phase-badge-text">Đang tải giai đoạn…</span>
+</span>
+</div>
+<!-- Pipeline Indicator Steps -->
+<div class="flex items-center gap-2 pt-1">
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold shadow-subtle transition-all" id="step-setup">
+<span class="material-symbols-outlined text-[17px]">tune</span>
+<span>1. Setup</span>
+</div>
+<span class="material-symbols-outlined text-slate-300 text-[16px]">arrow_forward</span>
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all" id="step-open">
+<span class="material-symbols-outlined text-[17px]">how_to_vote</span>
+<span>2. Open</span>
+</div>
+<span class="material-symbols-outlined text-slate-300 text-[16px]">arrow_forward</span>
+<div class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all" id="step-closed">
+<span class="material-symbols-outlined text-[17px]">lock</span>
+<span>3. Closed</span>
+</div>
+</div>
+</div>
+<!-- Lifecycle Triggers -->
+<div class="flex flex-wrap items-center gap-3">
+<button class="group relative inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-blue-600 text-white font-semibold text-xs tracking-wide shadow-glow-indigo hover:brightness-105 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none" id="btn-open-voting" type="button">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+</span>
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Open Voting (Launch Election)</span>
+</button>
+<button class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none text-xs font-semibold" disabled="" id="btn-close-voting" type="button">
+<span class="material-symbols-outlined text-[18px]">stop_circle</span>
+<span>Close Voting (Finalize Tally)</span>
+</button>
+</div>
+</div>
+<!-- Pre-condition banner -->
+<div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/90 border border-slate-200/80 rounded-xl px-4 py-2.5 text-xs text-slate-600 shadow-subtle">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-indigo-600">info</span>
+<span class="font-normal text-slate-600" id="precondition-text">Cần ít nhất một cử tri và một ứng viên trước khi mở.</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[11px] font-semibold" id="summary-voter-count">3 Voters</span>
+<span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[11px] font-semibold" id="summary-candidate-count">3 Candidates</span>
+</div>
+</div>
+<p class="hidden mt-3 rounded-xl border px-4 py-3 text-xs" id="admin-message" role="status" aria-live="polite"></p>
+</section>
+<!-- TWO-COLUMN WORKSPACE: VOTER WHITELIST & CANDIDATE REGISTRATION -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- VOTER WHITELIST (F01) -->
+<section class="lg:col-span-6 light-card rounded-2xl p-6 sm:p-7 flex flex-col gap-5">
+<div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+<div class="flex items-center gap-3">
+
+<div>
+<h2 class="text-base font-bold text-slate-900 tracking-tight">Voter Whitelist &amp; Registration</h2>
+<p class="text-xs text-slate-500">Grant ballot minting rights to an Ethereum wallet address (F01)</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 font-medium" id="voter-badge-count">3 Whitelisted</span>
+</div>
+<!-- Add Voter Form -->
+<form class="flex flex-col gap-2" id="form-register-voter">
+<div class="flex flex-col sm:flex-row gap-2">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-slate-400">account_balance_wallet</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 transition-all" id="input-voter-address" placeholder="Enter Ethereum wallet address (0x...)" type="text">
+</div>
+<button class="h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors shrink-0 inline-flex items-center justify-center gap-2 shadow-sm shadow-indigo-600/20" type="submit">
+<span class="material-symbols-outlined text-[17px]">person_add</span>
+<span>Register Voter</span>
+</button>
+</div>
+<p class="text-[11px] text-slate-500 flex items-center gap-1.5" id="voter-hint">
+<span class="w-1 h-1 rounded-full bg-slate-400"></span>
+              Rejects 0x0 address and previously registered voter wallets.
+            </p>
+</form>
+<!-- Voters Table -->
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+<th class="py-2.5 px-4 font-mono">Ethereum Wallet</th>
+<th class="py-2.5 px-4 text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-xs" id="voter-table-body">
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4 font-mono text-slate-800 font-medium">0x71C7656EC7ab88b098defB751B7401B5f6d89A23</td>
+<td class="py-3 px-4 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                      Not Voted
+                    </span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4 font-mono text-slate-800 font-medium">0x3A9f21B8C4E7D0123456789aBcDeF01234568B12</td>
+<td class="py-3 px-4 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      Vote Cast
+                    </span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4 font-mono text-slate-800 font-medium">0x98E410D2F3A6B7C8D9E0F1A2B3C4D5E6F7A84C90</td>
+<td class="py-3 px-4 text-right">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                      Not Voted
+                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- CANDIDATE NOMINATION (F02) -->
+<section class="lg:col-span-6 light-card rounded-2xl p-6 sm:p-7 flex flex-col gap-5">
+<div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+<div class="flex items-center gap-3">
+
+<div>
+<h2 class="text-base font-bold text-slate-900 tracking-tight">Candidate Nomination</h2>
+<p class="text-xs text-slate-500">Add verified candidates to the official ballot (F02)</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 font-medium" id="candidate-badge-count">3 Nominated</span>
+</div>
+<!-- Add Candidate Form -->
+<form class="flex flex-col gap-2" id="form-add-candidate">
+<div class="flex flex-col sm:flex-row gap-2">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-slate-400">person</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all" id="input-candidate-name" placeholder="Candidate full name..." type="text">
+</div>
+<button class="h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shrink-0 inline-flex items-center justify-center gap-2 shadow-sm shadow-emerald-600/20" type="submit">
+<span class="material-symbols-outlined text-[17px]">add_circle</span>
+<span>Add Candidate</span>
+</button>
+</div>
+<p class="text-[11px] text-slate-500 flex items-center gap-1.5" id="candidate-hint">
+<span class="w-1 h-1 rounded-full bg-slate-400"></span>
+              Candidate IDs are sequentially auto-assigned on-chain (#0, #1, #2...).
+            </p>
+</form>
+<!-- Candidate Table -->
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+<th class="py-2.5 px-4 font-mono">Ballot ID</th>
+<th class="py-2.5 px-4">Candidate Full Name</th>
+<th class="py-2.5 px-4 text-right">Current Votes</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-xs" id="candidate-table-body">
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4 font-mono font-semibold text-indigo-600">#0</td>
+<td class="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-700">NA</span>
+                    Nguyễn Văn An
+                  </td>
+<td class="py-3 px-4 text-right font-mono font-bold text-emerald-600 text-sm">12</td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4 font-mono font-semibold text-indigo-600">#1</td>
+<td class="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-700">TB</span>
+                    Trần Thị Bình
+                  </td>
+<td class="py-3 px-4 text-right font-mono font-bold text-emerald-600 text-sm">8</td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4 font-mono font-semibold text-indigo-600">#2</td>
+<td class="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-700">LC</span>
+                    Lê Hoàng Cường
+                  </td>
+<td class="py-3 px-4 text-right font-mono font-bold text-emerald-600 text-sm">5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<!-- AUDIT TRAIL & GAS TRACKER (F07, T05) -->
+<section class="light-card rounded-2xl p-6 sm:p-7 flex flex-col gap-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+<div class="flex items-center gap-3">
+
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-base font-bold text-slate-900 tracking-tight">On-Chain Audit Trail</h2>
+<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">F07 · T05</span>
+</div>
+<p class="text-xs text-slate-500">Real-time smart contract events from Ganache</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span class="font-medium" id="live-block-text">Loading block…</span>
+</div>
+</div>
+</div>
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+<th class="py-2.5 px-4 font-mono">Event Name</th>
+<th class="py-2.5 px-4">Event Arguments / Parameters</th>
+<th class="py-2.5 px-4 font-mono">Transaction Hash</th>
+<th class="py-2.5 px-4 text-right font-mono">Log Index</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 text-xs font-mono" id="event-log-body">
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold text-[11px]">
+                    VoterRegistered
+                  </span>
+</td>
+<td class="py-3 px-4 text-slate-600 font-sans">
+<span class="font-mono text-slate-400">voter:</span> <span class="font-mono text-slate-700 font-medium">0x98E4...4C90</span>
+</td>
+<td class="py-3 px-4 text-indigo-600 hover:underline cursor-pointer font-medium">
+                  0x4a8f12c9...7e01b3
+                </td>
+<td class="py-3 px-4 text-right text-slate-900 tabular-nums font-bold">
+                  46,210 gas
+                </td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 font-semibold text-[11px]">
+                    CandidateAdded
+                  </span>
+</td>
+<td class="py-3 px-4 text-slate-600 font-sans">
+<span class="font-mono text-slate-400">id:</span> <span class="font-mono text-slate-800">#2</span>, <span class="font-mono text-slate-400">name:</span> <span class="font-medium text-slate-800">"Lê Hoàng Cường"</span>
+</td>
+<td class="py-3 px-4 text-indigo-600 hover:underline cursor-pointer font-medium">
+                  0x91d3b7e2...3a55f8
+                </td>
+<td class="py-3 px-4 text-right text-slate-900 tabular-nums font-bold">
+                  62,845 gas
+                </td>
+</tr>
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-[11px]">
+                    VotingOpened
+                  </span>
+</td>
+<td class="py-3 px-4 text-slate-600 font-sans">
+<span class="font-mono text-slate-400">timestamp:</span> <span class="font-mono text-slate-800">1740384000</span>
+</td>
+<td class="py-3 px-4 text-indigo-600 hover:underline cursor-pointer font-medium">
+                  0x7c20e4a1...9b12d0
+                </td>
+<td class="py-3 px-4 text-right text-slate-900 tabular-nums font-bold">
+                  28,930 gas
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<!-- Global Footer -->
+<footer class="w-full bg-white border-t border-slate-200 py-6 mt-8">
+<div class="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+<div class="flex items-center gap-2">
+
+
+</div>
+<div class="flex items-center gap-4 font-mono text-[11px]">
+<span class="font-medium text-slate-600">Consensus: Ganache PoA</span>
+<span class="text-slate-300">·</span>
+
+</div>
+</div>
+</footer>
+<!-- Application Logic -->
+<script type="application/json" id="prototype-mock">
+    (function () {
+      const voters = [
+        '0x71C7656EC7ab88b098defB751B7401B5f6d89A23',
+        '0x3A9f21B8C4E7D0123456789aBcDeF01234568B12',
+        '0x98E410D2F3A6B7C8D9E0F1A2B3C4D5E6F7A84C90'
+      ];
+      let candidateCount = 3;
+      let phase = 'Setup'; // 'Setup' | 'Open' | 'Closed'
+
+      const voterForm = document.getElementById('form-register-voter');
+      const voterInput = document.getElementById('input-voter-address');
+      const voterHint = document.getElementById('voter-hint');
+      const voterBody = document.getElementById('voter-table-body');
+      const voterBadgeCount = document.getElementById('voter-badge-count');
+      const summaryVoterCount = document.getElementById('summary-voter-count');
+
+      const candidateForm = document.getElementById('form-add-candidate');
+      const candidateInput = document.getElementById('input-candidate-name');
+      const candidateHint = document.getElementById('candidate-hint');
+      const candidateBody = document.getElementById('candidate-table-body');
+      const candidateBadgeCount = document.getElementById('candidate-badge-count');
+      const summaryCandidateCount = document.getElementById('summary-candidate-count');
+
+      const eventLogBody = document.getElementById('event-log-body');
+      const btnOpen = document.getElementById('btn-open-voting');
+      const btnClose = document.getElementById('btn-close-voting');
+      const phaseBadge = document.getElementById('phase-badge');
+      const phaseBadgeText = document.getElementById('phase-badge-text');
+      const navPhaseBadge = document.getElementById('nav-phase-badge');
+      const navPhaseText = document.getElementById('nav-phase-text');
+      const stepSetup = document.getElementById('step-setup');
+      const stepOpen = document.getElementById('step-open');
+      const stepClosed = document.getElementById('step-closed');
+
+      function randomTxHash() {
+        const hex = '0123456789abcdef';
+        let start = '0x';
+        let end = '';
+        for (let i = 0; i < 8; i++) start += hex[Math.floor(Math.random() * 16)];
+        for (let i = 0; i < 6; i++) end += hex[Math.floor(Math.random() * 16)];
+        return `${start}...${end}`;
+      }
+
+      function appendEvent(name, details, gas, badgeStyle) {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 transition-colors';
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md ${badgeStyle} font-semibold text-[11px] font-mono">${name}</span>
+          </td>
+          <td class="py-3 px-4 text-slate-600 font-sans">${details}</td>
+          <td class="py-3 px-4 text-indigo-600 hover:underline cursor-pointer font-medium">${randomTxHash()}</td>
+          <td class="py-3 px-4 text-right text-slate-900 tabular-nums font-bold">${gas.toLocaleString()} gas</td>
+        `;
+        eventLogBody.prepend(tr);
+      }
+
+      function updateLifecycleUI() {
+        if (phase === 'Setup') {
+          btnOpen.disabled = !(voters.length >= 1 && candidateCount >= 1);
+          btnClose.disabled = true;
+          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold';
+          phaseBadgeText.textContent = 'Current Stage: 1. Setup';
+          navPhaseBadge.className = 'hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold shadow-subtle';
+          navPhaseText.textContent = 'Setup Phase';
+          stepSetup.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold shadow-subtle transition-all';
+          stepOpen.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all';
+          stepClosed.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all';
+        } else if (phase === 'Open') {
+          btnOpen.disabled = true;
+          btnClose.disabled = false;
+          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold animate-pulse';
+          phaseBadgeText.textContent = 'Current Stage: 2. Open (Active)';
+          navPhaseBadge.className = 'hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold shadow-subtle';
+          navPhaseText.textContent = 'Active Voting';
+          stepSetup.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all';
+          stepOpen.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shadow-subtle transition-all';
+          stepClosed.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all';
+        } else if (phase === 'Closed') {
+          btnOpen.disabled = true;
+          btnClose.disabled = true;
+          phaseBadge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold';
+          phaseBadgeText.textContent = 'Current Stage: 3. Closed (Tally Finalized)';
+          navPhaseBadge.className = 'hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium';
+          navPhaseText.textContent = 'Closed';
+          stepSetup.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all';
+          stepOpen.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slate-50 text-slate-500 border border-slate-200 text-xs font-medium transition-all';
+          stepClosed.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-semibold transition-all';
+        }
+      }
+
+      voterForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const addr = voterInput.value.trim();
+        if (!addr || addr === '0x0' || addr === '0x0000000000000000000000000000000000000000') {
+          voterHint.textContent = 'Validation Error: Rejected null or 0x0 address.';
+          voterHint.className = 'text-[11px] text-red-600 flex items-center gap-1.5 font-medium';
+          return;
+        }
+        if (voters.some(v => v.toLowerCase() === addr.toLowerCase())) {
+          voterHint.textContent = 'Duplicate Error: Wallet address is already whitelisted.';
+          voterHint.className = 'text-[11px] text-red-600 flex items-center gap-1.5 font-medium';
+          return;
+        }
+
+        voters.push(addr);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 transition-colors';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono text-slate-800 font-medium">${addr}</td>
+          <td class="py-3 px-4 text-right">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              Not Voted
+            </span>
+          </td>
+        `;
+        voterBody.appendChild(tr);
+
+        voterInput.value = '';
+        voterHint.textContent = 'Rejects 0x0 address and previously registered voter wallets.';
+        voterHint.className = 'text-[11px] text-slate-500 flex items-center gap-1.5';
+        voterBadgeCount.textContent = `${voters.length} Whitelisted`;
+        summaryVoterCount.textContent = `${voters.length} Voters`;
+
+        const shortAddr = addr.length > 12 ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : addr;
+        appendEvent('VoterRegistered', `<span class="font-mono text-slate-400">voter:</span> <span class="font-mono text-slate-700 font-medium">${shortAddr}</span>`, 46210, 'bg-indigo-50 border border-indigo-200 text-indigo-700');
+        updateLifecycleUI();
+      });
+
+      candidateForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = candidateInput.value.trim();
+        if (!name) {
+          candidateHint.textContent = 'Input Error: Candidate full name cannot be blank.';
+          candidateHint.className = 'text-[11px] text-red-600 flex items-center gap-1.5 font-medium';
+          return;
+        }
+
+        const id = candidateCount++;
+        const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'CD';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 transition-colors';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-semibold text-indigo-600">#${id}</td>
+          <td class="py-3 px-4 font-semibold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-700">${initials}</span>
+            ${name}
+          </td>
+          <td class="py-3 px-4 text-right font-mono font-bold text-emerald-600 text-sm">0</td>
+        `;
+        candidateBody.appendChild(tr);
+
+        candidateInput.value = '';
+        candidateHint.textContent = 'Candidate IDs are sequentially auto-assigned on-chain (#0, #1, #2...).';
+        candidateHint.className = 'text-[11px] text-slate-500 flex items-center gap-1.5';
+        candidateBadgeCount.textContent = `${candidateCount} Nominated`;
+        summaryCandidateCount.textContent = `${candidateCount} Candidates`;
+
+        appendEvent('CandidateAdded', `<span class="font-mono text-slate-400">id:</span> <span class="font-mono text-slate-800">#${id}</span>, <span class="font-mono text-slate-400">name:</span> <span class="font-medium text-slate-800">"${name}"</span>`, 62845, 'bg-blue-50 border border-blue-200 text-blue-700');
+        updateLifecycleUI();
+      });
+
+      btnOpen.addEventListener('click', function () {
+        if (phase === 'Setup' && voters.length >= 1 && candidateCount >= 1) {
+          phase = 'Open';
+          updateLifecycleUI();
+          appendEvent('VotingOpened', `<span class="font-mono text-slate-400">timestamp:</span> <span class="font-mono text-slate-800">${Math.floor(Date.now() / 1000)}</span>`, 28930, 'bg-emerald-50 border border-emerald-200 text-emerald-700');
+        }
+      });
+
+      btnClose.addEventListener('click', function () {
+        if (phase === 'Open') {
+          phase = 'Closed';
+          updateLifecycleUI();
+          appendEvent('VotingClosed', `<span class="font-mono text-slate-400">timestamp:</span> <span class="font-mono text-slate-800">${Math.floor(Date.now() / 1000)}</span>`, 27410, 'bg-red-50 border border-red-200 text-red-700');
+        }
+      });
+
+      updateLifecycleUI();
+    })();
+  </script>
+  <script type="module" src="/src/redesign.js"></script>
+
+
+</body></html>

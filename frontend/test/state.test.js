@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { permissions, voteSummary } from "../src/state.js";
-import { friendlyError, sameAddress, walletSession } from "../src/wallet.js";
+import { parseVoterAddresses, permissions, voteSummary } from "../src/state.js";
+import { friendlyError, isAddress, requestAccountSelection, sameAddress, switchOrAddGanacheNetwork, walletSession } from "../src/wallet.js";
 const owner = "0x0000000000000000000000000000000000000001";
 const voter = "0x0000000000000000000000000000000000000002";
 const base = { data: { owner, phase: "Open", voterStatus: "Eligible" }, account: voter, correctNetwork: true, stale: false, busy: false };
@@ -45,6 +45,22 @@ test("walletSession requests access only on explicit connect", async () => {
   await walletSession({ chainId: 1337 }, true);
   assert.equal(methods[2], "eth_requestAccounts");
 });
+test("account selection asks MetaMask to request eth_accounts permission", async () => {
+  const requests = [];
+  globalThis.window = {
+    ethereum: {
+      request: async (request) => {
+        requests.push(request);
+        return [];
+      },
+    },
+  };
+  await requestAccountSelection();
+  assert.deepEqual(requests, [{
+    method: "wallet_requestPermissions",
+    params: [{ eth_accounts: {} }],
+  }]);
+});
 test("wrong chain and account disconnection are reflected in wallet session", async () => {
   globalThis.window = { ethereum: { request: async ({ method }) => method === "eth_chainId" ? "0x1" : [] } };
   const session = await walletSession({ chainId: 1337 });
@@ -56,4 +72,26 @@ test("missing MetaMask has actionable error", async () => {
   await assert.rejects(walletSession({ chainId: 1337 }), /cài MetaMask/);
   assert.equal(sameAddress(owner, owner.toUpperCase()), true);
   assert.equal(sameAddress(null, owner), false);
+});
+test("parseVoterAddresses splits, deduplicates, and rejects invalid or zero addresses", () => {
+  const result = parseVoterAddresses(`${owner}, ${voter}\n${owner.toUpperCase()}; bad-addr 0x0000000000000000000000000000000000000000`, isAddress);
+  assert.deepEqual(result.valid, [owner, voter]);
+  assert.deepEqual(result.invalid, ["bad-addr", "0x0000000000000000000000000000000000000000"]);
+});
+test("switchOrAddGanacheNetwork switches or falls back to adding Ganache chain on 4902", async () => {
+  const calls = [];
+  globalThis.window = {
+    ethereum: {
+      request: async ({ method, params }) => {
+        calls.push({ method, params });
+        if (method === "wallet_switchEthereumChain") throw Object.assign(new Error("Unrecognized chain"), { code: 4902 });
+        return null;
+      },
+    },
+  };
+  await switchOrAddGanacheNetwork(1337);
+  assert.equal(calls[0].method, "wallet_switchEthereumChain");
+  assert.deepEqual(calls[0].params, [{ chainId: "0x539" }]);
+  assert.equal(calls[1].method, "wallet_addEthereumChain");
+  assert.equal(calls[1].params[0].chainId, "0x539");
 });

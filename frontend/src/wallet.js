@@ -16,6 +16,34 @@ export async function walletSession(deployment, requestAccess = false) {
   return { account: accounts[0] ? getAddress(accounts[0]) : null, chainId: BigInt(chain).toString(), correctNetwork: BigInt(chain) === BigInt(deployment.chainId) };
 }
 
+export async function requestAccountSelection() {
+  const injected = walletProvider();
+  await injected.request({
+    method: "wallet_requestPermissions",
+    params: [{ eth_accounts: {} }],
+  });
+}
+
+export async function switchOrAddGanacheNetwork(chainId, rpcUrl = "http://127.0.0.1:7545") {
+  const injected = walletProvider();
+  const hexChainId = `0x${BigInt(chainId).toString(16)}`;
+  try {
+    await injected.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hexChainId }] });
+  } catch (error) {
+    const notAdded = error?.code === 4902 || error?.data?.originalError?.code === 4902 || String(error?.message ?? "").includes("4902");
+    if (!notAdded) throw error;
+    await injected.request({
+      method: "wallet_addEthereumChain",
+      params: [{
+        chainId: hexChainId,
+        chainName: "Ganache Local",
+        rpcUrls: [rpcUrl],
+        nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+      }],
+    });
+  }
+}
+
 export async function sendTransaction(deployment, account, method, args, onSubmitted, isCurrent = () => true) {
   const injected = walletProvider();
   const session = await walletSession(deployment);

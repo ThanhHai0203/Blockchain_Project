@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 from urllib.parse import urlparse
 
+from eth_utils.abi import event_abi_to_log_topic
 from requests.exceptions import RequestException
 from web3 import Web3
 
@@ -39,9 +40,17 @@ class ElectionClient:
             abi = data["abi"]
             if not isinstance(abi, list) or not abi:
                 raise ValueError("ABI must be a nonempty array")
+            function_names = {item.get("name") for item in abi if isinstance(item, dict) and item.get("type") == "function"}
             required = {"owner", "phase", "candidateCount", "getCandidate", "voterStatus"}
-            if not required.issubset({item.get("name") for item in abi if isinstance(item, dict) and item.get("type") == "function"}):
+            if not required.issubset(function_names):
                 raise ValueError("Missing Election read functions")
+            self._has_eligible_voter_count = "eligibleVoterCount" in function_names
+            self._event_abis = {
+                f"0x{event_abi_to_log_topic(item).hex()}".lower(): item.get("name")
+                for item in abi
+                if isinstance(item, dict) and item.get("type") == "event" and item.get("name")
+            }
+            self.rpc_url = rpc
             self.deployment = {"chainId": chain_id, "address": Web3.to_checksum_address(data["address"]), "abi": abi}
             self.w3 = web3_factory(rpc) if web3_factory else Web3(Web3.HTTPProvider(rpc, request_kwargs={"timeout": 5}, exception_retry_configuration=None))
             self.contract = self.w3.eth.contract(address=self.deployment["address"], abi=abi)
@@ -79,12 +88,84 @@ class ElectionClient:
                 name, votes = read("getCandidate", candidate_id)
                 candidates.append({"id": candidate_id, "name": name, "votes": str(votes)})
             status = None if voter is None else VOTER_STATES[read("voterStatus", Web3.to_checksum_address(voter))]
-            return {"blockNumber": block, "owner": owner, "phase": phase, "candidates": candidates, "voterStatus": status}
+            payload = {
+                "blockNumber": block,
+                "contractAddress": self.deployment["address"],
+                "owner": owner,
+                "phase": phase,
+                "candidates": candidates,
+                "voterStatus": status,
+            }
+            if self._has_eligible_voter_count:
+                eligible_count = read("eligibleVoterCount")
+                if isinstance(eligible_count, int):
+                    payload["eligibleVoterCount"] = str(eligible_count)
+            return payload
         except (RequestException, ConnectionError, TimeoutError) as exc:
             raise ElectionError("GANACHE_UNAVAILABLE", "Mất kết nối Ganache trong khi đọc kết quả.") from exc
         except Exception as exc:
             LOG.exception("Contract read failed")
             raise ElectionError("CONTRACT_READ_FAILED", "Không đọc được hợp đồng. Hãy kiểm tra ABI và địa chỉ triển khai.", 502) from exc
+
+    def activity(self):
+        self._ready()
+        if not self._event_abis:
+            return {"voters": [], "events": []}
+        try:
+            block = self.w3.eth.block_number
+            raw_logs = self.w3.eth.get_logs({
+                "address": self.deployment["address"],
+                "fromBlock": 0,
+                "toBlock": block,
+            })
+            events = []
+            voter_addresses = []
+            seen_voters = set()
+            for raw_log in raw_logs:
+                topics = raw_log.get("topics") or []
+                if not topics:
+                    continue
+                first_topic = topics[0]
+                topic_hex = first_topic.hex() if hasattr(first_topic, "hex") else str(first_topic)
+                if not topic_hex.startswith("0x"):
+                    topic_hex = f"0x{topic_hex}"
+                event_name = self._event_abis.get(topic_hex.lower())
+                if not event_name:
+                    continue
+                decoded = getattr(self.contract.events, event_name)().process_log(raw_log)
+                args = {}
+                for key, value in decoded["args"].items():
+                    args[key] = str(value) if isinstance(value, int) else value
+                tx_hash = decoded["transactionHash"]
+                tx_hex = tx_hash.hex() if hasattr(tx_hash, "hex") else str(tx_hash)
+                if not tx_hex.startswith("0x"):
+                    tx_hex = f"0x{tx_hex}"
+                entry = {
+                    "event": event_name,
+                    "blockNumber": int(decoded["blockNumber"]),
+                    "logIndex": int(decoded["logIndex"]),
+                    "txHash": tx_hex,
+                    "args": args,
+                }
+                events.append(entry)
+                if event_name == "VoterRegistered" and "voter" in args:
+                    addr = Web3.to_checksum_address(args["voter"])
+                    if addr not in seen_voters:
+                        seen_voters.add(addr)
+                        voter_addresses.append(addr)
+
+            voters = []
+            for addr in voter_addresses:
+                status_idx = self.contract.functions.voterStatus(addr).call(block_identifier=block)
+                voters.append({"address": addr, "status": VOTER_STATES[status_idx]})
+
+            events.sort(key=lambda item: (item["blockNumber"], item["logIndex"]), reverse=True)
+            return {"blockNumber": block, "voters": voters, "events": events}
+        except (RequestException, ConnectionError, TimeoutError) as exc:
+            raise ElectionError("GANACHE_UNAVAILABLE", "Mất kết nối Ganache trong khi đọc nhật ký sự kiện.") from exc
+        except Exception as exc:
+            LOG.exception("Contract activity read failed")
+            raise ElectionError("CONTRACT_READ_FAILED", "Không đọc được sự kiện hợp đồng.", 502) from exc
 
     def health(self):
         # Read the contract as well as the RPC to catch wrong ABI/contract addresses.

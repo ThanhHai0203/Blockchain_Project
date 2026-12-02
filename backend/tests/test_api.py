@@ -2,10 +2,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
-from backend.app import create_app
-from backend.election_client import ElectionClient, ElectionError
+from Backend.app import create_app
+from Backend.election_client import ElectionClient, ElectionError
 
 ADDRESS = "0x0000000000000000000000000000000000000001"
 VOTER = "0x0000000000000000000000000000000000000002"
@@ -55,6 +55,25 @@ class ElectionApiTests(unittest.TestCase):
         response = self.http.get("/api/deployment")
         self.assertEqual(set(response.json), {"chainId", "address", "abi"})
         self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_voter_and_admin_pages_are_served_from_build_output(self):
+        root = Path(self.directory.name)
+        dist = root / "dist"
+        assets = dist / "assets"
+        assets.mkdir(parents=True)
+        (dist / "ui1.html").write_text("voter page", encoding="utf-8")
+        (dist / "ui2.html").write_text("admin page", encoding="utf-8")
+        (assets / "app.js").write_text("bundle", encoding="utf-8")
+
+        with patch("Backend.app.ROOT", root):
+            http = create_app(self.client).test_client()
+            for path, content in [
+                ("/", b"voter page"),
+                ("/ui1.html", b"voter page"),
+                ("/ui2.html", b"admin page"),
+                ("/assets/app.js", b"bundle"),
+            ]:
+                self.assertEqual(http.get(path, buffered=True).data, content)
 
     def test_invalid_voter_rejected_before_rpc(self):
         for value in ["bad", "", "0x12"]:
@@ -112,6 +131,37 @@ class ElectionApiTests(unittest.TestCase):
 
     def test_api_is_read_only(self):
         self.assertEqual(self.http.post("/api/results", json={"vote": 0}).status_code, 405)
+
+    def test_activity_returns_empty_lists_when_abi_has_no_events(self):
+        response = self.http.get("/api/activity")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {"voters": [], "events": []})
+
+    def test_results_includes_eligible_voter_count_when_in_abi(self):
+        extended_abi = ABI + [{"type": "function", "name": "eligibleVoterCount"}]
+        self.path.write_text(json.dumps({**self.config, "abi": extended_abi}), encoding="utf-8")
+        self.functions.eligibleVoterCount.return_value.call.return_value = 3
+        client = ElectionClient(self.path, lambda rpc: self.w3)
+        payload = client.results()
+        self.assertEqual(payload["eligibleVoterCount"], "3")
+        self.assertEqual(payload["contractAddress"], ADDRESS)
+
+    def test_app_reloads_client_when_deployment_file_changes(self):
+        path = Path(self.directory.name) / "dynamic.json"
+        http = create_app(deployment_path=path).test_client()
+        self.assertEqual(http.get("/api/deployment").status_code, 503)
+
+        first = MagicMock()
+        first.deployment = {"chainId": 1337, "address": ADDRESS, "abi": ABI}
+        second = MagicMock()
+        second.deployment = {"chainId": 1337, "address": VOTER, "abi": ABI}
+
+        with patch("Backend.app.ElectionClient", side_effect=[first, second]) as ctor:
+            path.write_text("v1", encoding="utf-8")
+            self.assertEqual(http.get("/api/deployment").json["address"], ADDRESS)
+            path.write_text("v2-updated", encoding="utf-8")
+            self.assertEqual(http.get("/api/deployment").json["address"], VOTER)
+            self.assertEqual(ctor.call_count, 2)
 
 
 if __name__ == "__main__":

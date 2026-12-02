@@ -1,0 +1,111 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Flask election backend",
+			"type": "shell",
+			"command": "D:\\Blockchain_project\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-c",
+				"from Backend.app import app; app.run(port=5000)"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Build election UI",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"run",
+				"build:web"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Install npm dependencies",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"ci"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Test frontend wallet switching",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"run",
+				"test:web"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect port 5000 listener",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"netstat -ano | findstr LISTENING | findstr :5000"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Identify port 5000 processes",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"wmic process where \"ProcessId=37268 or ProcessId=19336 or ProcessId=31360\" get ProcessId,ParentProcessId,CommandLine /format:table"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Inspect Flask listener commands",
+			"type": "shell",
+			"command": "Get-CimInstance",
+			"args": [
+				"Win32_Process",
+				"-Filter",
+				"ProcessId=37268 or ProcessId=19336 or ProcessId=31360",
+				"|",
+				"Select-Object",
+				"ProcessId,ParentProcessId,CommandLine",
+				"|",
+				"Format-List"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Check Flask process ages",
+			"type": "shell",
+			"command": "Get-Process",
+			"args": [
+				"-Id",
+				"37268,19336,31360",
+				"|",
+				"Select-Object",
+				"Id,StartTime,Path",
+				"|",
+				"Format-List"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}
