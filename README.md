@@ -1,4 +1,5 @@
-# ChainVote
+#Decentralized Student Voting System
+
 
 ChainVote is a public voting app for classes and clubs. The election owner registers voters and candidates, opens voting, and closes it. Each registered wallet can cast one vote. Anyone can view the results.
 
