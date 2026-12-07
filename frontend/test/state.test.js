@@ -29,11 +29,11 @@ test("public view needs no account", () => {
   assert.deepEqual(permissions({ ...base, account: null }), { admin: false, setup: false, close: false, vote: false });
 });
 test("wallet messages explain cancellation and common contract reverts", () => {
-  assert.match(friendlyError({ code: 4001 }), /hủy/);
-  assert.match(friendlyError({ code: "ACTION_REJECTED" }), /hủy/);
-  assert.match(friendlyError({ revert: { name: "AlreadyVoted" } }), /đã bỏ phiếu/);
-  assert.match(friendlyError({ revert: { name: "WrongPhase" } }), /giai đoạn/);
-  assert.match(friendlyError({ code: "INSUFFICIENT_FUNDS" }), /không đủ/);
+  assert.match(friendlyError({ code: 4001 }), /rejected/i);
+  assert.match(friendlyError({ code: "ACTION_REJECTED" }), /rejected/i);
+  assert.match(friendlyError({ revert: { name: "AlreadyVoted" } }), /already voted/i);
+  assert.match(friendlyError({ revert: { name: "WrongPhase" } }), /phase/i);
+  assert.match(friendlyError({ code: "INSUFFICIENT_FUNDS" }), /insufficient/i);
 });
 test("walletSession requests access only on explicit connect", async () => {
   const methods = [];
@@ -69,7 +69,7 @@ test("wrong chain and account disconnection are reflected in wallet session", as
 });
 test("missing MetaMask has actionable error", async () => {
   globalThis.window = {};
-  await assert.rejects(walletSession({ chainId: 1337 }), /cài MetaMask/);
+  await assert.rejects(walletSession({ chainId: 1337 }), /install MetaMask/i);
   assert.equal(sameAddress(owner, owner.toUpperCase()), true);
   assert.equal(sameAddress(null, owner), false);
 });

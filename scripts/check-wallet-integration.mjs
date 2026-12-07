@@ -45,17 +45,17 @@ try {
   await send("openVoting", []);
   check("wallet adapter signs all admin setup transactions", await contract.phase() === 1n && await contract.voterStatus(voterAddress) === 1n);
   wrongNetwork = true;
-  await assert.rejects(send("closeVoting", []), /chuyển MetaMask/);
+  await assert.rejects(send("closeVoting", []), /switch MetaMask/i);
   check("wrong network is rejected before a transaction is sent", await contract.phase() === 1n);
   wrongNetwork = false;
-  await assert.rejects(send("closeVoting", [], voterAddress), /Tài khoản đã thay đổi/);
+  await assert.rejects(send("closeVoting", [], voterAddress), /Account changed/i);
   check("changed account is rejected before signing", await contract.phase() === 1n);
-  await assert.rejects(sendTransaction(deployment, active, "closeVoting", [], () => {}, () => false), /Tài khoản đã thay đổi/);
+  await assert.rejects(sendTransaction(deployment, active, "closeVoting", [], () => {}, () => false), /Account changed/i);
   check("expired UI wallet session is rejected before signing", await contract.phase() === 1n);
   active = voterAddress;
   rejected = true;
   try { await send("vote", [0]); throw new Error("Expected wallet rejection"); }
-  catch (error) { assert.match(friendlyError(error), /hủy/); }
+  catch (error) { assert.match(friendlyError(error), /rejected/i); }
   check("wallet cancellation leaves the vote untouched", (await contract.getCandidate(0))[1] === 0n);
   rejected = false;
   const receipt = await send("vote", [0]);

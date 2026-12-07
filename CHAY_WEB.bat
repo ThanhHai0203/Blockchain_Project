@@ -8,8 +8,13 @@ if not exist ".venv\Scripts\python.exe" (
   pause
   exit /b 1
 )
-if not exist "dist\index.html" (
+if not exist "dist\ui1.html" (
   echo Chua build giao dien. Chay npm.cmd ci va npm.cmd run build:web truoc.
+  pause
+  exit /b 1
+)
+if not exist "dist\ui2.html" (
+  echo Chua build day du giao dien. Chay npm.cmd run build:web truoc.
   pause
   exit /b 1
 )

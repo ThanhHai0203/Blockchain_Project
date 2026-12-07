@@ -60,19 +60,22 @@ def create_app(client=None, deployment_path=None):
     def activity():
         return jsonify(get_client().activity())
 
+    def serve_page(filename):
+        if not (ROOT / "dist" / filename).is_file():
+            return f"Frontend build not found. Run npm run build:web or open Vite at http://127.0.0.1:5173/{filename}.", 503
+        return send_from_directory(ROOT / "dist", filename)
+
     @app.get("/")
     def index():
-        if not (ROOT / "dist" / "ui1.html").is_file():
-            return "Chưa build giao diện. Chạy npm run build:web hoặc mở Vite ở http://127.0.0.1:5173/ui1.html.", 503
-        return send_from_directory(ROOT / "dist", "ui1.html")
+        return serve_page("ui1.html")
 
     @app.get("/ui1.html")
     def voter_page():
-        return send_from_directory(ROOT / "dist", "ui1.html")
+        return serve_page("ui1.html")
 
     @app.get("/ui2.html")
     def admin_page():
-        return send_from_directory(ROOT / "dist", "ui2.html")
+        return serve_page("ui2.html")
 
     @app.get("/assets/<path:filename>")
     def assets(filename):

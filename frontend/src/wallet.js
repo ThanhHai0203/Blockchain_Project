@@ -5,7 +5,7 @@ export { isAddress };
 
 export function walletProvider() {
   const injected = window.ethereum?.providers?.find((provider) => provider.isMetaMask) ?? window.ethereum;
-  if (!injected) throw new Error("Hãy cài MetaMask để kết nối ví. Bạn vẫn có thể xem kết quả công khai.");
+  if (!injected) throw new Error("Please install MetaMask to connect a wallet. You can still view public results.");
   return injected;
 }
 
@@ -47,31 +47,31 @@ export async function switchOrAddGanacheNetwork(chainId, rpcUrl = "http://127.0.
 export async function sendTransaction(deployment, account, method, args, onSubmitted, isCurrent = () => true) {
   const injected = walletProvider();
   const session = await walletSession(deployment);
-  if (!session.correctNetwork) throw new Error(`Hãy chuyển MetaMask sang mạng Ganache (Chain ID ${deployment.chainId}).`);
-  if (!sameAddress(session.account, account) || !isCurrent()) throw new Error("Tài khoản đã thay đổi. Hãy kiểm tra ví và thử lại.");
+  if (!session.correctNetwork) throw new Error(`Please switch MetaMask to the Ganache network (Chain ID ${deployment.chainId}).`);
+  if (!sameAddress(session.account, account) || !isCurrent()) throw new Error("Account changed. Please check your wallet and try again.");
   const provider = new BrowserProvider(injected);
-  if ((await provider.getCode(deployment.address)) === "0x") throw new Error("Không tìm thấy hợp đồng trên mạng của ví. Kiểm tra RPC Ganache trong MetaMask.");
+  if ((await provider.getCode(deployment.address)) === "0x") throw new Error("Contract not found on the wallet network. Check your Ganache RPC in MetaMask.");
   const signer = await provider.getSigner();
-  if (!sameAddress(await signer.getAddress(), account) || !isCurrent()) throw new Error("Phiên ví đã thay đổi. Hãy thử lại.");
+  if (!sameAddress(await signer.getAddress(), account) || !isCurrent()) throw new Error("Wallet session changed. Please try again.");
   const contract = new Contract(deployment.address, deployment.abi, signer);
   const transaction = await contract[method](...args);
   onSubmitted(transaction.hash);
   const receipt = await transaction.wait();
-  if (receipt.status !== 1) throw new Error("Giao dịch không thành công.");
+  if (receipt.status !== 1) throw new Error("Transaction failed.");
   return receipt;
 }
 
 export function friendlyError(error) {
-  if (error.code === 4001 || error.code === "ACTION_REJECTED" || error.info?.error?.code === 4001) return "Bạn đã hủy yêu cầu ký trên MetaMask.";
+  if (error.code === 4001 || error.code === "ACTION_REJECTED" || error.info?.error?.code === 4001) return "You rejected the signature request in MetaMask.";
   const messages = {
-    Unauthorized: "Chỉ admin được thực hiện thao tác này.", WrongPhase: "Cuộc bầu cử đã chuyển giai đoạn. Hãy kiểm tra lại.",
-    InvalidVoter: "Địa chỉ cử tri không hợp lệ.", VoterAlreadyRegistered: "Địa chỉ này đã được đăng ký.",
-    EmptyCandidateName: "Hãy nhập tên ứng viên.", NoVoters: "Cần đăng ký ít nhất một cử tri trước khi mở.",
-    NoCandidates: "Cần thêm ít nhất một ứng viên trước khi mở.", InvalidCandidate: "Ứng viên không tồn tại.",
-    NotRegistered: "Ví này chưa được đăng ký bỏ phiếu.", AlreadyVoted: "Ví này đã bỏ phiếu rồi.",
+    Unauthorized: "Only the administrator can perform this action.", WrongPhase: "The election has moved to a different phase. Please refresh.",
+    InvalidVoter: "Invalid voter address.", VoterAlreadyRegistered: "This address is already registered.",
+    EmptyCandidateName: "Please enter a candidate name.", NoVoters: "At least one voter must be registered before opening.",
+    NoCandidates: "At least one candidate must be added before opening.", InvalidCandidate: "Candidate does not exist.",
+    NotRegistered: "This wallet is not registered to vote.", AlreadyVoted: "This wallet has already voted.",
   };
   const description = `${error.revert?.name ?? ""} ${error.reason ?? ""} ${error.shortMessage ?? ""} ${error.message ?? ""}`;
   for (const [name, message] of Object.entries(messages)) if (description.includes(name)) return message;
-  if (error.code === "INSUFFICIENT_FUNDS") return "Ví không đủ ETH thử nghiệm để trả phí giao dịch.";
-  return error.shortMessage || error.message || "Không thực hiện được thao tác. Hãy thử lại.";
+  if (error.code === "INSUFFICIENT_FUNDS") return "Insufficient test ETH to pay for transaction gas.";
+  return error.shortMessage || error.message || "Action failed. Please try again.";
 }

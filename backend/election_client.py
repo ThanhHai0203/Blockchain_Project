@@ -56,24 +56,24 @@ class ElectionClient:
             self.contract = self.w3.eth.contract(address=self.deployment["address"], abi=abi)
         except (OSError, ValueError, TypeError, KeyError) as exc:
             LOG.warning("Deployment configuration error: %s", exc)
-            raise ElectionError("DEPLOYMENT_UNAVAILABLE", "Chưa có cấu hình hợp đồng hợp lệ. Hãy chạy npm run deploy:ganache.") from exc
+            raise ElectionError("DEPLOYMENT_UNAVAILABLE", "No valid contract deployment configuration found. Run npm run deploy:ganache.") from exc
 
     def _ready(self):
         try:
             actual_chain = self.w3.eth.chain_id
             if actual_chain != self.deployment["chainId"]:
-                raise ElectionError("CHAIN_MISMATCH", "Chain ID của Ganache khác cấu hình deployment.")
+                raise ElectionError("CHAIN_MISMATCH", "Ganache Chain ID does not match the deployment configuration.")
             if not self.w3.eth.get_code(self.deployment["address"]):
-                raise ElectionError("DEPLOYMENT_UNAVAILABLE", "Không tìm thấy hợp đồng. Hãy kiểm tra workspace Ganache hoặc triển khai lại.")
+                raise ElectionError("DEPLOYMENT_UNAVAILABLE", "Contract not found at the deployed address. Check your Ganache workspace or redeploy.")
         except ElectionError:
             raise
         except Exception as exc:
             LOG.warning("RPC connection failed: %s", exc)
-            raise ElectionError("GANACHE_UNAVAILABLE", "Không kết nối được Ganache. Hãy kiểm tra RPC và mở Ganache.") from exc
+            raise ElectionError("GANACHE_UNAVAILABLE", "Unable to connect to Ganache. Check the RPC URL and make sure Ganache is running.") from exc
 
     def results(self, voter=None):
         if voter is not None and not Web3.is_address(voter):
-            raise ElectionError("INVALID_VOTER", "Địa chỉ cử tri không hợp lệ.", 400)
+            raise ElectionError("INVALID_VOTER", "Invalid voter address.", 400)
         self._ready()
         try:
             block = self.w3.eth.block_number
@@ -102,10 +102,10 @@ class ElectionClient:
                     payload["eligibleVoterCount"] = str(eligible_count)
             return payload
         except (RequestException, ConnectionError, TimeoutError) as exc:
-            raise ElectionError("GANACHE_UNAVAILABLE", "Mất kết nối Ganache trong khi đọc kết quả.") from exc
+            raise ElectionError("GANACHE_UNAVAILABLE", "Lost connection to Ganache while reading election results.") from exc
         except Exception as exc:
             LOG.exception("Contract read failed")
-            raise ElectionError("CONTRACT_READ_FAILED", "Không đọc được hợp đồng. Hãy kiểm tra ABI và địa chỉ triển khai.", 502) from exc
+            raise ElectionError("CONTRACT_READ_FAILED", "Failed to read the contract. Check the ABI and deployed address.", 502) from exc
 
     def activity(self):
         self._ready()
@@ -162,10 +162,10 @@ class ElectionClient:
             events.sort(key=lambda item: (item["blockNumber"], item["logIndex"]), reverse=True)
             return {"blockNumber": block, "voters": voters, "events": events}
         except (RequestException, ConnectionError, TimeoutError) as exc:
-            raise ElectionError("GANACHE_UNAVAILABLE", "Mất kết nối Ganache trong khi đọc nhật ký sự kiện.") from exc
+            raise ElectionError("GANACHE_UNAVAILABLE", "Lost connection to Ganache while reading contract events.") from exc
         except Exception as exc:
             LOG.exception("Contract activity read failed")
-            raise ElectionError("CONTRACT_READ_FAILED", "Không đọc được sự kiện hợp đồng.", 502) from exc
+            raise ElectionError("CONTRACT_READ_FAILED", "Failed to read contract events.", 502) from exc
 
     def health(self):
         # Read the contract as well as the RPC to catch wrong ABI/contract addresses.
