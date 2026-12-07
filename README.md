@@ -1,76 +1,45 @@
-# Bầu cử lớp hoặc câu lạc bộ trên Ethereum
+# ChainVote
 
-Mỗi bản triển khai `Election` đại diện cho một cuộc bầu cử công khai. Admin đăng ký địa chỉ cử tri và ứng viên, mở rồi đóng bầu cử. Trong lúc mở, mỗi địa chỉ đã đăng ký bỏ được một phiếu. Kết quả theo ứng viên có thể đọc ở mọi giai đoạn.
+ChainVote is a public voting app for classes and clubs. The election owner registers voters and candidates, opens voting, and closes it. Each registered wallet can cast one vote. Anyone can view the results.
 
-## Yêu cầu môi trường
+## Setup on Windows
 
-- Node.js từ 22.13.0, npm, Ganache Desktop và Remix IDE.
-- Dự án ghim Hardhat 3.22.0 và Solidity 0.8.24 trong npm. Cấu hình compiler dùng EVM `paris`, optimizer bật, `200` runs.
-
-## Biên dịch và kiểm thử
-
-Chạy từ thư mục gốc của repository trên PowerShell.
+Use Node.js 22.13 or newer, Python 3.11, Ganache Desktop, and Chrome or Edge with MetaMask. Run these commands in PowerShell from the repository root.
 
 ```powershell
 npm.cmd ci
-npm.cmd run build
-npm.cmd test
-```
-
-Test chạy trên mạng mô phỏng của Hardhat. Xem [kết quả kiểm thử](docs/ket-qua-kiem-thu.md) và [mô tả hợp đồng dành cho tích hợp](docs/thiet-ke-hop-dong.md).
-
-## Triển khai lên Ganache Desktop
-
-1. Mở Ethereum workspace trong Ganache Desktop. Cho phép dùng các tài khoản test cục bộ và bật Automine.
-2. Mặc định dự án kết nối `http://127.0.0.1:7545` với Chain ID `1337`. Nếu workspace dùng giá trị khác, đặt biến `GANACHE_RPC_URL` và `GANACHE_CHAIN_ID` trong terminal. Chain ID lấy bằng `eth_chainId`; Network ID hiển thị trong Ganache là một giá trị riêng.
-3. Chạy lệnh triển khai.
-
-```powershell
-npm.cmd run deploy:ganache
-```
-
-Script in địa chỉ hợp đồng, admin test, mã giao dịch và gas triển khai. Sau khi giao dịch thành công, script tạo `deployments/local.json` với `rpcUrl`, `chainId`, `address` và mảng `abi`. Hợp đồng mới ở `Setup`. Chạy lại lệnh sẽ tạo một cuộc bầu cử mới và cập nhật tệp cấu hình local.
-
-## Thử hợp đồng với Remix IDE
-
-Mở `contracts/Election.sol` và đặt compiler `0.8.24`, EVM `paris`, optimizer `200` runs trong **Solidity Compiler**. Trong **Deploy & Run**, dùng Remix VM cho phép thử riêng, hoặc **External HTTP Provider** trỏ tới Ganache Desktop. Để thao tác trên hợp đồng Hardhat đã triển khai, chọn `Election` và dùng chức năng nạp hợp đồng theo địa chỉ từ `deployments/local.json`. Tài khoản gửi giao dịch quản trị phải trùng `owner()`.
-
-## Đo gas
-
-```powershell
-npm.cmd run gas:ganache
-```
-
-Dùng cùng workspace Ganache với ít nhất ba tài khoản test đã mở khóa. Script triển khai hai hợp đồng riêng, thực hiện cùng chuỗi giao dịch và in `gasUsed` cùng mã từng giao dịch. Kết quả đo và cách giải thích nằm trong [báo cáo gas](docs/ket-qua-do-gas.md).
-
-## Ứng dụng web của Hải
-
-- [Tài liệu triển khai FE và BE](docs/trien-khai-fe-be.md) mô tả kiến trúc Flask, Web3.py, JavaScript và MetaMask, cùng API và các bước chạy dự kiến.
-- [Kịch bản demo](docs/kich-ban-demo.md) mô tả các bước chuẩn bị workspace, hợp đồng và tài khoản test.
-
-Phần web đã có mã nguồn trong `backend/` và `frontend/`. Đọc **[Hướng dẫn chạy web từng bước](docs/HUONG_DAN_CHAY_WEB.md)** để cài môi trường, mở Ganache, chuẩn bị MetaMask và dùng giao diện.
-
-### Chạy bản web đã build
-
-Sau khi mở Ganache và triển khai hợp đồng:
-
-```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+npm.cmd run build
 npm.cmd run build:web
+```
+
+1. Open an Ethereum workspace in Ganache Desktop with Automine on and at least three funded test accounts. The default RPC is `http://127.0.0.1:7545` and the expected chain ID is `1337`. If your workspace differs, set `GANACHE_RPC_URL` and `GANACHE_CHAIN_ID` before deploying. Check the chain ID with `eth_chainId` because Ganache's Network ID is a separate value.
+2. Run `npm.cmd run deploy:ganache`. Hardhat prints the owner address and writes the active network, contract address, and ABI to `deployments/local.json`. The new election is in Setup.
+3. In MetaMask, add the Ganache network using the same RPC URL and chain ID. Import the Ganache test accounts for the owner and two voters. Use these keys only for the local demo.
+4. Start Flask and open <http://127.0.0.1:5000/> for voting and results or <http://127.0.0.1:5000/ui2.html> for the admin page.
+
+```powershell
 .\.venv\Scripts\python.exe -m flask --app backend.app run --host 127.0.0.1 --port 5000
 ```
 
-Mở `http://127.0.0.1:5000` bằng trình duyệt có MetaMask. Những lần sau có thể chạy `CHAY_WEB.bat`. Flask phục vụ cả giao diện đã build và API. Backend chỉ đọc; giao dịch quản trị/bỏ phiếu được ký qua MetaMask.
+Flask serves the built JavaScript pages and reads the chain with Web3.py. The browser uses ethers.js and MetaMask to sign and submit write transactions. When developing the frontend, keep Flask running, run `npm.cmd run dev:web` in a second terminal, and open <http://127.0.0.1:5173/ui1.html>.
 
-Để phát triển, giữ Flask chạy và mở terminal khác chạy `npm.cmd run dev:web`, rồi mở `http://127.0.0.1:5173`.
-
-### Kiểm thử phần web
+## Verify the project
 
 ```powershell
+npm.cmd test
 npm.cmd run test:web
-python -m unittest discover -s backend/tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s backend/tests
 npm.cmd run build:web
+npm.cmd run gas:ganache
 ```
 
-Xem **[kết quả kiểm thử web và giới hạn xác minh](docs/ket-qua-kiem-thu-web.md)**, **[bản thảo báo cáo tổng hợp](docs/bao-cao-tong-hop.md)** và **[kịch bản demo web](docs/demo-web.md)**. Mã frontend/backend và kiểm thử tự động đã được triển khai; bước nghiệm thu MetaMask thật cùng Ganache Desktop và buổi demo của nhóm vẫn cần thực hiện theo checklist.
+The gas script uses separate benchmark contracts. For a Remix walkthrough, open `contracts/Election.sol` and choose Solidity 0.8.24, EVM Paris, and optimizer 200 runs. Use Remix VM for an isolated trial or connect Remix to the local Ganache RPC.
+
+## Submission materials
+
+- [Test results](docs/test-results.md)
+- [Technical report](docs/chainvote-report.pdf)
+- [Ten-minute Ganache demo](docs/ganache-demo.md)
+- [Demo slides with English speaker notes](docs/chainvote-demo-slides.pptx)
