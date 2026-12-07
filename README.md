@@ -14,14 +14,29 @@ npm.cmd run build
 npm.cmd run build:web
 ```
 
-1. Open an Ethereum workspace in Ganache Desktop with Automine on and at least three funded test accounts. The default RPC is `http://127.0.0.1:7545` and the expected chain ID is `1337`. If your workspace differs, set `GANACHE_RPC_URL` and `GANACHE_CHAIN_ID` before deploying. Check the chain ID with `eth_chainId` because Ganache's Network ID is a separate value.
-2. Run `npm.cmd run deploy:ganache`. Hardhat prints the owner address and writes the active network, contract address, and ABI to `deployments/local.json`. The new election is in Setup.
-3. In MetaMask, add the Ganache network using the same RPC URL and chain ID. Import the Ganache test accounts for the owner and two voters. Use these keys only for the local demo.
-4. Start Flask and open <http://127.0.0.1:5000/> for voting and results or <http://127.0.0.1:5000/ui2.html> for the admin page.
+### Deploy the contract to Ganache
+
+Open an Ethereum workspace in Ganache Desktop with Automine on and at least three funded test accounts. The default RPC is `http://127.0.0.1:7545` and the expected chain ID is `1337`. If your workspace differs, set `GANACHE_RPC_URL` and `GANACHE_CHAIN_ID` before deploying. Check the chain ID with `eth_chainId` because Ganache's Network ID is a separate value.
+
+With Ganache running, execute this command from the repository root.
+
+```powershell
+npm.cmd run deploy:ganache
+```
+
+Hardhat prints the owner and contract addresses and writes the active network, contract address, and ABI to `deployments/local.json`. The new election starts in Setup. Deploy again whenever you need a fresh election or reset the Ganache workspace.
+
+### Start the web app
+
+In MetaMask, add the Ganache network using the same RPC URL and chain ID. Import the Ganache test accounts for the owner and two voters. Use these keys only for the local demo.
+
+Start Flask with the following command.
 
 ```powershell
 .\.venv\Scripts\python.exe -m flask --app backend.app run --host 127.0.0.1 --port 5000
 ```
+
+Open <http://127.0.0.1:5000/> for voting and results or <http://127.0.0.1:5000/ui2.html> for the admin page.
 
 Flask serves the built JavaScript pages and reads the chain with Web3.py. The browser uses ethers.js and MetaMask to sign and submit write transactions. When developing the frontend, keep Flask running, run `npm.cmd run dev:web` in a second terminal, and open <http://127.0.0.1:5173/ui1.html>.
 

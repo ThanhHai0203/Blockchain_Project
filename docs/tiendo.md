@@ -21,7 +21,7 @@
 | WEB-02 | Đã viết và build | HTML/CSS/JavaScript thuần; trang công khai, admin, cử tri; cập nhật định kỳ, cảnh báo dữ liệu cũ; đã xem trên trình duyệt. |
 | WEB-03 | Đã viết bộ kết nối ví | ethers.js/MetaMask, giao dịch admin và vote, đổi tài khoản/mạng, theo dõi hash và biên nhận. 11 test logic frontend và 9 bước adapter qua EIP-1193 đạt; còn nghiệm thu tiện ích MetaMask thật. |
 | WEB-04 | Đạt phần tự động; chờ nghiệm thu Desktop | 16 kiểm tra Flask + hợp đồng thật trên Hardhat RPC đạt. Vite proxy và Flask phục vụ trang trả 200. Chưa ghi nhận test đủ chuỗi MetaMask thật + Ganache Desktop. |
-| WEB-05 | Đã có tài liệu và bản thảo | README, hướng dẫn chạy, `CHAY_WEB.bat`, báo cáo tổng hợp, kịch bản demo. Nhóm còn dàn trang 4–6 trang, thêm bằng chứng Desktop và tập demo 10 phút. |
+| WEB-05 | Đã có tài liệu bàn giao | README, hướng dẫn chạy, báo cáo 5 trang và kịch bản demo. Nhóm còn thêm bằng chứng Desktop và tập demo 10 phút. |
 
 Xem [kết quả kiểm thử web](ket-qua-kiem-thu-web.md) để phân biệt kết quả thực tế và checklist còn chờ. Bản build `dist/` và cấu hình triển khai là tệp sinh tự động, không đưa vào Git.
 

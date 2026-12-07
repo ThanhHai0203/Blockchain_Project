@@ -42,7 +42,7 @@ Sau khi build giao diện, chạy:
 .\.venv\Scripts\python.exe -m flask --app backend.app run --host 127.0.0.1 --port 5000
 ```
 
-Giữ terminal mở, truy cập **http://127.0.0.1:5000** bằng Chrome hoặc Edge có MetaMask. Flask phục vụ cả giao diện đã build lẫn API; không cần Vite khi trình diễn bản này. Có thể bấm đúp `CHAY_WEB.bat` sau khi hoàn tất bước cài đặt và deploy.
+Giữ terminal mở, truy cập **http://127.0.0.1:5000** bằng Chrome hoặc Edge có MetaMask. Flask phục vụ cả bản web đã build và API. Xem [README](../README.md) để biết lệnh triển khai và khởi động Flask.
 
 Để phát triển giao diện với tự cập nhật, giữ Flask chạy rồi mở terminal thứ hai:
 
