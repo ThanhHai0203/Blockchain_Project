@@ -51,10 +51,3 @@ npm.cmd run gas:ganache
 ```
 
 The gas script uses separate benchmark contracts. For a Remix walkthrough, open `contracts/Election.sol` and choose Solidity 0.8.24, EVM Paris, and optimizer 200 runs. Use Remix VM for an isolated trial or connect Remix to the local Ganache RPC.
-
-## Submission materials
-
-- [Test results](docs/test-results.md)
-- [Technical report](docs/chainvote-report.pdf)
-- [Ten-minute Ganache demo](docs/ganache-demo.md)
-- [Demo slides with English speaker notes](docs/chainvote-demo-slides.pptx)
